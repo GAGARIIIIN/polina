@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff9f3">
+  <meta name="description" content="Открой открытки и поздравления для Полины. С днём рождения!">
+  <title>С днём рождения, Полина!</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #51454a;
+      --rose: #d88291;
+      --cream: #fff9f3;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 12% 8%, rgba(255, 222, 211, .55), transparent 29rem),
+        radial-gradient(ellipse at 90% 30%, rgba(224, 239, 215, .62), transparent 31rem),
+        linear-gradient(180deg, #fffaf5 0%, #fff8f1 65%, #f7f5e9 100%);
+      font-family: "Montserrat", sans-serif;
+    }
+
+    .handwritten { font-family: "Caveat", cursive; }
+
+    .scene {
+      position: relative;
+      isolation: isolate;
+      width: min(1120px, 100%);
+      height: 660px;
+      margin-inline: auto;
+    }
+
+    .tree-art {
+      position: absolute;
+      z-index: -1;
+      left: 50%;
+      bottom: 3px;
+      width: min(520px, 57vw);
+      height: auto;
+      transform: translateX(-50%);
+      overflow: visible;
+      filter: drop-shadow(0 10px 12px rgba(109, 120, 74, .09));
+    }
+
+    .card-slot {
+      position: absolute;
+      z-index: 1;
+      width: 13.2%;
+      min-width: 104px;
+      max-width: 137px;
+      animation: sway 4.2s ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+      transform-origin: 50% -23px;
+    }
+
+    .card-slot::before {
+      position: absolute;
+      top: -25px;
+      left: 50%;
+      width: 1px;
+      height: 27px;
+      background: rgba(139, 119, 102, .52);
+      content: "";
+    }
+
+    .birthday-card {
+      position: relative;
+      display: flex;
+      width: 100%;
+      min-height: 160px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 14px 10px 12px;
+      border: 1px solid rgba(255, 255, 255, .9);
+      border-radius: 5px 5px 12px 12px;
+      color: #66525a;
+      background:
+        linear-gradient(140deg, rgba(255,255,255,.66), transparent 58%),
+        var(--card-color, #f8dce2);
+      box-shadow: 0 7px 17px rgba(102, 80, 72, .12), inset 0 0 0 4px rgba(255,255,255,.25);
+      cursor: pointer;
+      transition: box-shadow .22s ease, filter .22s ease, transform .22s ease;
+      transform: rotate(var(--tilt, 0deg)) scale(1);
+    }
+
+    .birthday-card::before {
+      position: absolute;
+      top: 7px;
+      left: 50%;
+      width: 8px;
+      height: 8px;
+      border: 1px solid rgba(124, 92, 83, .42);
+      border-radius: 50%;
+      background: #fff9ef;
+      content: "";
+      transform: translateX(-50%);
+    }
+
+    .birthday-card:hover,
+    .birthday-card:focus-visible {
+      z-index: 5;
+      filter: saturate(1.08);
+      box-shadow: 0 14px 28px rgba(102, 80, 72, .2), inset 0 0 0 4px rgba(255,255,255,.3);
+      outline: 2px solid rgba(185, 116, 135, .5);
+      outline-offset: 3px;
+      transform: rotate(var(--tilt, 0deg)) scale(1.08);
+    }
+
+    .card-slot:hover,
+    .card-slot:focus-within { animation-play-state: paused; }
+
+    .card-number {
+      margin-top: 5px;
+      color: rgba(105, 78, 82, .64);
+      font-size: .64rem;
+      font-weight: 600;
+      letter-spacing: .14em;
+    }
+
+    .card-flower { font-size: 2.25rem; line-height: 1.15; }
+    .card-prompt { font-size: .68rem; font-weight: 600; }
+
+    .opened-mark {
+      position: absolute;
+      top: -9px;
+      right: -9px;
+      display: grid;
+      width: 27px;
+      height: 27px;
+      place-items: center;
+      border: 2px solid #fff9f3;
+      border-radius: 50%;
+      color: white;
+      background: #83a879;
+      box-shadow: 0 3px 8px rgba(64, 95, 62, .2);
+      font-size: 14px;
+      opacity: 0;
+      transform: scale(.5);
+      transition: opacity .2s ease, transform .2s ease;
+    }
+
+    .birthday-card.is-opened .opened-mark { opacity: 1; transform: scale(1); }
+
+    @keyframes sway {
+      0%, 100% { transform: rotate(-2.2deg); }
+      50% { transform: rotate(2.2deg); }
+    }
+
+    .petal {
+      position: fixed;
+      z-index: 0;
+      top: -30px;
+      left: var(--left);
+      width: var(--size);
+      height: calc(var(--size) * 1.45);
+      border-radius: 80% 10% 80% 10%;
+      background: var(--petal-color);
+      opacity: .7;
+      pointer-events: none;
+      animation: fall var(--duration) linear var(--delay) infinite;
+    }
+
+    @keyframes fall {
+      0% { transform: translate3d(0, -5vh, 0) rotate(0deg); }
+      100% { transform: translate3d(var(--drift), 110vh, 0) rotate(540deg); }
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      z-index: 30;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      background: rgba(71, 61, 63, .42);
+      backdrop-filter: blur(5px);
+      opacity: 0;
+      transition: opacity .22s ease;
+    }
+
+    .modal-backdrop.is-visible { opacity: 1; }
+
+    .greeting-modal {
+      position: relative;
+      width: min(490px, 100%);
+      padding: 36px 30px 30px;
+      border: 1px solid rgba(255,255,255,.9);
+      border-radius: 24px;
+      background:
+        radial-gradient(circle at 95% 0%, rgba(255,222,228,.72), transparent 12rem),
+        #fffaf6;
+      box-shadow: 0 24px 70px rgba(57, 42, 44, .24);
+      text-align: center;
+      transform: translateY(14px) scale(.98);
+      transition: transform .22s ease;
+    }
+
+    .is-visible .greeting-modal { transform: translateY(0) scale(1); }
+
+    .close-modal {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      display: grid;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      border: 0;
+      border-radius: 50%;
+      color: #8d7279;
+      background: rgba(255,255,255,.76);
+      cursor: pointer;
+      font-size: 1.45rem;
+      line-height: 1;
+    }
+
+    .close-modal:hover { background: #f7e5e5; }
+
+    #confetti-canvas {
+      position: fixed;
+      z-index: 40;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    @media (min-width: 761px) {
+      .card-slot:nth-of-type(1) { left: 3%; top: 13%; }
+      .card-slot:nth-of-type(2) { left: 19.8%; top: 11%; }
+      .card-slot:nth-of-type(3) { left: 36.5%; top: 13%; }
+      .card-slot:nth-of-type(4) { left: 53.2%; top: 11%; }
+      .card-slot:nth-of-type(5) { left: 69.9%; top: 13%; }
+      .card-slot:nth-of-type(6) { left: 86.6%; top: 11%; }
+      .card-slot:nth-of-type(7) { left: 3%; top: 56%; }
+      .card-slot:nth-of-type(8) { left: 19.8%; top: 58%; }
+      .card-slot:nth-of-type(9) { left: 36.5%; top: 56%; }
+      .card-slot:nth-of-type(10) { left: 53.2%; top: 58%; }
+      .card-slot:nth-of-type(11) { left: 69.9%; top: 56%; }
+      .card-slot:nth-of-type(12) { left: 86.6%; top: 58%; }
+    }
+
+    @media (min-width: 761px) and (max-width: 980px) {
+      .scene { height: 620px; }
+      .card-slot { width: 14%; min-width: 84px; }
+      .birthday-card { min-height: 139px; padding-inline: 6px; }
+      .card-flower { font-size: 1.9rem; }
+      .card-prompt { font-size: .61rem; }
+    }
+
+    @media (max-width: 760px) {
+      .scene {
+        display: grid;
+        height: auto;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 28px 14px;
+        padding: 320px 8px 34px;
+      }
+
+      .tree-art {
+        top: 0;
+        bottom: auto;
+        width: min(390px, 92vw);
+      }
+
+      .card-slot {
+        position: relative;
+        top: auto !important;
+        left: auto !important;
+        width: 100%;
+        min-width: 0;
+        max-width: none;
+      }
+
+      .card-slot::before { height: 17px; top: -16px; }
+      .birthday-card { min-height: 148px; padding-inline: 5px; }
+      .card-flower { font-size: 1.9rem; }
+      .card-prompt { font-size: .59rem; text-align: center; }
+    }
+
+    @media (max-width: 430px) {
+      .scene { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; padding-top: 285px; }
+      .tree-art { width: min(340px, 96vw); }
+      .birthday-card { min-height: 136px; }
+      .page-title { font-size: 3.45rem; }
+      .greeting-modal { padding: 34px 22px 24px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+      .petal { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="petals" aria-hidden="true"></div>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <main class="relative z-[1] mx-auto max-w-6xl px-4 pb-8 pt-8 sm:px-7 sm:pt-10">
+    <header class="mx-auto max-w-2xl text-center">
+      <p class="mb-1 text-[.68rem] font-semibold uppercase tracking-[.28em] text-rose-700/70">особенный день</p>
+      <h1 class="page-title handwritten text-6xl font-bold leading-[.95] text-rose-800 sm:text-7xl">С днём рождения, Полина!</h1>
+      <p class="mx-auto mt-3 max-w-lg text-sm leading-6 text-stone-600 sm:text-base">На этом весеннем дереве расцвели открытки. Выбирай любую — внутри спрятано тёплое пожелание.</p>
+    </header>
+
+    <section class="mx-auto mt-6 w-full max-w-xl rounded-2xl border border-white/80 bg-white/65 px-5 py-3 shadow-[0_8px_24px_rgba(115,89,79,.07)] backdrop-blur-sm" aria-label="Прогресс открыток">
+      <div class="flex items-center justify-between gap-3">
+        <p id="counter" class="text-sm font-semibold text-stone-700" aria-live="polite">Открыто: 0 из 12</p>
+        <button id="reset-button" type="button" class="rounded-full px-3 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-rose-500">Сбросить отметки</button>
+      </div>
+      <div class="mt-2 h-2 overflow-hidden rounded-full bg-rose-100" role="progressbar" aria-label="Открытые открытки" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0">
+        <div id="progress-bar" class="h-full w-0 rounded-full bg-gradient-to-r from-rose-300 to-emerald-300 transition-[width] duration-500"></div>
+      </div>
+    </section>
+
+    <section id="card-scene" class="scene mt-2" aria-label="Открытки на цветущем дереве">
+      <svg class="tree-art" viewBox="0 0 520 580" role="img" aria-label="Цветущее дерево с подарками у ствола" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="trunk" x1="0" x2="1" y1="0" y2="1">
+            <stop offset="0" stop-color="#9a7652"/><stop offset="1" stop-color="#74583f"/>
+          </linearGradient>
+          <linearGradient id="grass" x1="0" x2="1">
+            <stop stop-color="#b6c898"/><stop offset="1" stop-color="#d8dfb5"/>
+          </linearGradient>
+        </defs>
+        <ellipse cx="260" cy="547" rx="208" ry="23" fill="url(#grass)" opacity=".55"/>
+        <path d="M253 544c12-87 5-150 18-216 8-42 28-86 72-127 15-14 36-25 57-31-32 21-45 47-49 74 25-32 58-48 103-48-48 15-73 43-87 79 24-19 53-26 82-21-46 12-73 44-95 84-26 47-35 107-32 206z" fill="url(#trunk)"/>
+        <path d="M257 544c-9-83-13-137-33-193-15-41-41-80-86-115-17-13-38-22-60-25 35 17 51 41 59 67-29-28-63-39-108-33 50 8 79 31 99 65-27-15-56-17-84-8 47 5 79 32 107 68 33 42 51 98 57 194z" fill="#987652"/>
+        <path d="M257 544c-1-47 2-92 10-138" fill="none" stroke="#b48b60" stroke-linecap="round" stroke-width="8"/>
+
+        <g fill="#e7aab4">
+          <circle cx="92" cy="189" r="44"/><circle cx="151" cy="119" r="53"/><circle cx="224" cy="91" r="46"/>
+          <circle cx="302" cy="74" r="49"/><circle cx="377" cy="105" r="54"/><circle cx="436" cy="172" r="45"/>
+          <circle cx="122" cy="252" r="45"/><circle cx="391" cy="245" r="51"/><circle cx="226" cy="180" r="57"/>
+          <circle cx="316" cy="177" r="60"/><circle cx="177" cy="230" r="44"/><circle cx="344" cy="235" r="42"/>
+        </g>
+        <g fill="#f3c6c6" opacity=".92">
+          <circle cx="80" cy="174" r="14"/><circle cx="145" cy="95" r="16"/><circle cx="216" cy="77" r="13"/>
+          <circle cx="298" cy="60" r="15"/><circle cx="383" cy="89" r="16"/><circle cx="445" cy="158" r="13"/>
+          <circle cx="107" cy="242" r="14"/><circle cx="405" cy="232" r="15"/><circle cx="206" cy="157" r="17"/>
+          <circle cx="329" cy="153" r="18"/><circle cx="167" cy="214" r="13"/><circle cx="353" cy="217" r="13"/>
+        </g>
+        <g fill="#f9e8ba">
+          <circle cx="96" cy="199" r="5"/><circle cx="166" cy="119" r="6"/><circle cx="224" cy="98" r="5"/>
+          <circle cx="311" cy="81" r="6"/><circle cx="367" cy="108" r="5"/><circle cx="430" cy="177" r="5"/>
+          <circle cx="132" cy="253" r="5"/><circle cx="389" cy="249" r="6"/><circle cx="235" cy="184" r="6"/>
+          <circle cx="302" cy="179" r="6"/><circle cx="184" cy="232" r="5"/><circle cx="337" cy="236" r="5"/>
+        </g>
+
+        <g transform="translate(95 464)">
+          <path d="M4 28h77v48H4z" fill="#d98791"/><path d="M0 20h85v16H0z" fill="#e8a4a8"/>
+          <path d="M36 20c-25-24-2-33 7-14 9-19 32-10 7 14" fill="none" stroke="#f8d9bd" stroke-width="6"/>
+          <path d="M40 21v55" stroke="#f8d9bd" stroke-width="7"/>
+        </g>
+        <g transform="translate(355 478)">
+          <path d="M0 20h76v48H0z" fill="#a5b88b"/><path d="M-5 12h86v16H-5z" fill="#bdd0a0"/>
+          <path d="M31 12c-22-21-2-30 7-13 9-17 29-8 7 13" fill="none" stroke="#f5d6a5" stroke-width="6"/>
+          <path d="M38 13v55" stroke="#f5d6a5" stroke-width="7"/>
+        </g>
+        <g fill="#f4c27a">
+          <path d="M237 436c-6-13 11-22 17-8 6-14 23-5 17 8-6 12-17 18-17 18s-11-6-17-18z"/>
+          <path d="M283 477c-5-11 9-19 14-7 5-12 19-4 14 7-5 10-14 15-14 15s-9-5-14-15z"/>
+        </g>
+      </svg>
+    </section>
+
+    <footer class="pb-3 text-center text-xs text-stone-500">Собрано с любовью и весенним настроением <span aria-hidden="true">🌷</span></footer>
+  </main>
+
+  <div id="modal" class="modal-backdrop hidden" role="presentation">
+    <section class="greeting-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-message">
+      <button id="close-modal" class="close-modal" type="button" aria-label="Закрыть">×</button>
+      <div id="modal-emoji" class="mb-2 text-5xl" aria-hidden="true">🌷</div>
+      <p class="handwritten mb-1 text-3xl text-rose-700">Открытка для тебя</p>
+      <h2 id="modal-title" class="handwritten text-5xl font-bold text-rose-800">Полина!</h2>
+      <p id="modal-message" class="mx-auto mt-3 max-w-sm text-base leading-7 text-stone-700"></p>
+      <button id="thanks-button" type="button" class="mt-7 rounded-full bg-rose-500 px-7 py-3 text-sm font-semibold text-white shadow-md shadow-rose-200 transition hover:-translate-y-0.5 hover:bg-rose-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600">Спасибо! <span aria-hidden="true">💗</span></button>
+    </section>
+  </div>
+
+  <script>
+    "use strict";
+
+    const cardsData = [
+      { id: 1, flower: "🌸", color: "#f8dce2", prompt: "Открой меня", message: "Пусть каждый новый день приносит повод улыбнуться, а рядом всегда будут люди, с которыми тепло и легко.", wish: "Пусть сбываются мечты!" },
+      { id: 2, flower: "🌼", color: "#f7e8bd", prompt: "Здесь сюрприз", message: "Желаю солнечного настроения даже в самый обычный вторник и маленьких чудес на каждом шагу.", wish: "Больше солнечных дней!" },
+      { id: 3, flower: "🌷", color: "#f5d9d2", prompt: "Для Полины", message: "Пусть в твоей жизни будет много вдохновения, смелых идей и приятных поводов гордиться собой.", wish: "Вдохновения и радости!" },
+      { id: 4, flower: "🦋", color: "#dce9df", prompt: "Тёплое пожелание", message: "Желаю лёгкости, как у бабочки, свободы выбирать свой путь и красоты в каждом мгновении.", wish: "Лёгкости и красоты!" },
+      { id: 5, flower: "🌺", color: "#f4d5dc", prompt: "С любовью", message: "Пусть забота и любовь, которыми ты делишься, возвращаются к тебе сторицей — сегодня и каждый день.", wish: "Пусть тебя берегут!" },
+      { id: 6, flower: "🍓", color: "#f8e1cf", prompt: "Маленькая радость", message: "Пусть впереди ждут вкусные приключения, душевные встречи и столько поводов для смеха, сколько захочется.", wish: "Радости без повода!" },
+      { id: 7, flower: "🌿", color: "#e1ead5", prompt: "Для хорошего дня", message: "Желаю сил на важное, времени на любимое и спокойствия, чтобы наслаждаться тем, что уже есть.", wish: "Гармонии и уюта!" },
+      { id: 8, flower: "💐", color: "#eadcf0", prompt: "Букет пожеланий", message: "Пускай вокруг расцветают хорошие идеи, добрые знакомства и возможности, от которых загораются глаза.", wish: "Цвети и сияй!" },
+      { id: 9, flower: "☀️", color: "#f8e8bd", prompt: "Лови тепло", message: "Пусть твоя улыбка освещает всё вокруг, а мир чаще отвечает тебе той же добротой.", wish: "Сияй по-своему!" },
+      { id: 10, flower: "🧁", color: "#f5dbe5", prompt: "Сладкий момент", message: "Желаю побольше поводов праздновать, загадывать желания и задувать свечи в кругу любимых людей.", wish: "Праздника каждый день!" },
+      { id: 11, flower: "✨", color: "#e2e5f4", prompt: "Немного волшебства", message: "Пусть самые заветные мечты находят дорогу к исполнению, а приятные неожиданности случаются чаще.", wish: "Чудесного нового года!" },
+      { id: 12, flower: "💌", color: "#f4d8d1", prompt: "Самая важная", message: "Ты замечательная — именно такая, какая есть. Пусть этот год будет по-настоящему твоим: счастливым, ярким и добрым.", wish: "С днём рождения!" }
+    ];
+
+    const openedIds = new Set();
+    const scene = document.getElementById("card-scene");
+    const counter = document.getElementById("counter");
+    const progress = document.getElementById("progress-bar");
+    const progressTrack = document.querySelector('[role="progressbar"]');
+    const modal = document.getElementById("modal");
+    const modalMessage = document.getElementById("modal-message");
+    const modalEmoji = document.getElementById("modal-emoji");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let lastFocusedElement = null;
+    let confettiFrame = 0;
+
+    function renderCards() {
+      cardsData.forEach((card, index) => {
+        const slot = document.createElement("div");
+        slot.className = "card-slot";
+        slot.style.setProperty("--delay", `${(index % 6) * -0.37}s`);
+        slot.style.setProperty("--tilt", `${index % 2 ? 1.3 : -1.3}deg`);
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "birthday-card";
+        button.style.setProperty("--card-color", card.color);
+        button.setAttribute("aria-label", `Открытка ${card.id}: ${card.prompt}`);
+        button.innerHTML = `<span class="card-number">${String(card.id).padStart(2, "0")}</span><span class="card-flower" aria-hidden="true">${card.flower}</span><span class="card-prompt">${card.prompt}</span><span class="opened-mark" aria-hidden="true">✓</span>`;
+        button.addEventListener("click", () => openCard(card, button));
+        slot.append(button);
+        scene.append(slot);
+      });
+    }
+
+    function updateProgress() {
+      const count = openedIds.size;
+      counter.textContent = `Открыто: ${count} из ${cardsData.length}`;
+      progress.style.width = `${(count / cardsData.length) * 100}%`;
+      progressTrack.setAttribute("aria-valuenow", String(count));
+      scene.querySelectorAll(".birthday-card").forEach((button, index) => {
+        const isOpened = openedIds.has(cardsData[index].id);
+        button.classList.toggle("is-opened", isOpened);
+        button.setAttribute("aria-label", `Открытка ${cardsData[index].id}: ${cardsData[index].prompt}${isOpened ? ", открыта" : ""}`);
+      });
+    }
+
+    function openCard(card, button) {
+      openedIds.add(card.id);
+      updateProgress();
+      lastFocusedElement = button;
+      modalMessage.textContent = card.message;
+      modalEmoji.textContent = card.flower;
+      modal.classList.remove("hidden");
+      requestAnimationFrame(() => modal.classList.add("is-visible"));
+      document.body.style.overflow = "hidden";
+      document.getElementById("close-modal").focus();
+      launchConfetti();
+    }
+
+    function closeModal() {
+      if (modal.classList.contains("hidden")) return;
+      modal.classList.remove("is-visible");
+      window.setTimeout(() => modal.classList.add("hidden"), 220);
+      document.body.style.overflow = "";
+      if (lastFocusedElement) lastFocusedElement.focus();
+    }
+
+    function resetOpened() {
+      openedIds.clear();
+      updateProgress();
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById("confetti-canvas");
+      const context = canvas.getContext("2d");
+      if (!context) return;
+      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = window.innerWidth * ratio;
+      canvas.height = window.innerHeight * ratio;
+      context.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+      const colors = ["#e7889b", "#f3c878", "#98b98a", "#b8a4d8", "#f5a982"];
+      const pieces = Array.from({ length: 100 }, () => ({
+        x: window.innerWidth * (0.25 + Math.random() * 0.5),
+        y: -15 - Math.random() * window.innerHeight * 0.55,
+        size: 4 + Math.random() * 7,
+        speed: 2 + Math.random() * 4,
+        drift: (Math.random() - 0.5) * 2.5,
+        spin: Math.random() * Math.PI,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+
+      cancelAnimationFrame(confettiFrame);
+      let frame = 0;
+      function draw() {
+        context.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        pieces.forEach(piece => {
+          piece.y += piece.speed;
+          piece.x += piece.drift;
+          piece.spin += 0.08;
+          context.save();
+          context.translate(piece.x, piece.y);
+          context.rotate(piece.spin);
+          context.fillStyle = piece.color;
+          context.fillRect(-piece.size / 2, -piece.size / 2, piece.size, piece.size * 0.65);
+          context.restore();
+        });
+        frame += 1;
+        if (frame < 150) confettiFrame = requestAnimationFrame(draw);
+        else context.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      }
+      confettiFrame = requestAnimationFrame(draw);
+    }
+
+    function addPetals() {
+      if (reducedMotion) return;
+      const container = document.getElementById("petals");
+      const colors = ["#f3b8c2", "#f4d2a4", "#e7b5ca", "#d9e4c7"];
+      for (let i = 0; i < 17; i += 1) {
+        const petal = document.createElement("span");
+        petal.className = "petal";
+        petal.style.setProperty("--left", `${Math.random() * 100}vw`);
+        petal.style.setProperty("--size", `${7 + Math.random() * 7}px`);
+        petal.style.setProperty("--duration", `${11 + Math.random() * 13}s`);
+        petal.style.setProperty("--delay", `${-Math.random() * 24}s`);
+        petal.style.setProperty("--drift", `${-90 + Math.random() * 180}px`);
+        petal.style.setProperty("--petal-color", colors[Math.floor(Math.random() * colors.length)]);
+        container.append(petal);
+      }
+    }
+
+    document.getElementById("close-modal").addEventListener("click", closeModal);
+    document.getElementById("thanks-button").addEventListener("click", closeModal);
+    document.getElementById("reset-button").addEventListener("click", resetOpened);
+    modal.addEventListener("click", event => {
+      if (event.target === modal) closeModal();
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") closeModal();
+      if (event.key === "Tab" && !modal.classList.contains("hidden")) {
+        const focusable = modal.querySelectorAll("button");
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    });
+
+    renderCards();
+    updateProgress();
+    addPetals();
+  </script>
+</body>
+</html>
